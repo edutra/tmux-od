@@ -1,78 +1,57 @@
 # tmux-od
 
-Abra o explorador de arquivos gráfico no diretório atual do painel do tmux.
+Press **prefix → o → d** to open a graphical file manager in the active pane’s current directory. If you change directories with `cd`, the next invocation opens the new directory. The default prefix is **Ctrl+b**, and the default file manager is Thunar.
 
-Pressione **prefix → o → d**, em sequência. Por padrão, o prefix é `Ctrl+b`
-e o explorador é o **Thunar**. A pasta acompanha as mudanças feitas com `cd`
-no painel ativo, em vez de usar a pasta inicial da sessão.
+## Requirements
 
-## Requisitos
+Use Linux with a graphical session accessible to the tmux server, tmux 3.2 or later, and Bash. Install Thunar or another file manager that accepts `-- DIRECTORY`. When you connect over SSH, the file manager opens on the server’s machine.
 
-- Linux com sessão gráfica acessível pelo servidor tmux.
-- tmux 3.2 ou superior e Bash.
-- Thunar instalado ou outro explorador configurado que aceite `-- DIRETÓRIO`.
+## Installation with TPM
 
-O explorador executa na máquina do servidor tmux. Em uma sessão SSH, ele não
-abre automaticamente uma janela no computador cliente.
-
-## Instalação com TPM
-
-Adicione antes da linha que inicializa o [TPM](https://github.com/tmux-plugins/tpm):
+Add this line before [TPM](https://github.com/tmux-plugins/tpm) starts.
 
 ```tmux
 set -g @plugin 'edutra/tmux-od'
 ```
 
-Recarregue sua configuração e pressione **prefix → I** (i maiúsculo) para instalar.
+Reload your configuration and press **prefix → I** (uppercase I).
 
-## Instalação manual
+## Manual installation
 
 ```sh
 git clone https://github.com/edutra/tmux-od.git ~/.config/tmux/plugins/tmux-od
 ```
 
-Adicione ao final da configuração do tmux:
+Add the following line at the end of your tmux configuration.
 
 ```tmux
 run-shell '~/.config/tmux/plugins/tmux-od/od.tmux'
 ```
 
-Recarregue usando o caminho do seu arquivo, por exemplo:
+Reload the configuration using its path, for example with `tmux source-file ~/.config/tmux/tmux.conf`.
 
-```sh
-tmux source-file ~/.config/tmux/tmux.conf
-```
-
-## Configuração
-
-Para escolher outro executável, configure uma opção global:
+## Choosing a file manager
 
 ```tmux
 set -g @od-explorer 'dolphin'
 ```
 
-A opção aceita um nome no `PATH` ou o caminho completo de um executável,
-inclusive com espaços. Não aceita argumentos adicionais nem comandos shell.
-Sem configuração, ou com valor vazio, usa `thunar`. A opção é consultada
-a cada abertura. Falhas são informadas na linha de mensagens do tmux.
+Set the option to a single executable name on your `PATH` or a full executable path, including paths with spaces. The plugin reads the option on each invocation and uses `thunar` when the option is unset or empty. Launch errors appear in the tmux message line.
 
-## Atalhos
+## Shortcuts
 
-| Sequência | Ação |
+| Sequence | Action |
 | --- | --- |
-| prefix → o → d | Abre a pasta do painel ativo no explorador |
-| prefix → o → o | Seleciona o próximo painel |
-| prefix → o → Escape | Cancela |
-| prefix → o → outra tecla | Cancela e descarta a tecla |
+| prefix → o → d | Open the active pane’s directory. |
+| prefix → o → o | Select the next pane. |
+| prefix → o → Escape | Cancel. |
+| prefix → o → any unbound key | Discard the key and cancel. |
 
-O plugin substitui o atalho padrão `prefix → o` por uma sequência. A troca
-de painel passa a ser `prefix → o → o`. `prefix → E` continua com sua função
-original. Depois da ação ou cancelamento, as teclas voltam ao modo normal.
+Normal key handling resumes after each action or cancellation.
 
-## Remoção
+## Removal
 
-Remova a declaração do plugin (ou o `run-shell` da instalação manual).
-Para remover os atalhos da sessão atual e restaurar o padrão:
+Remove the TPM declaration or the manual `run-shell` line. If tmux-of shares the key table, remove only the directory shortcut in the running server with `tmux unbind-key -T tmux-od d`. If tmux-od is the only plugin using the table, restore the default pane shortcut with these commands.
 
 ```sh
 tmux unbind-key -a -T tmux-od
@@ -80,16 +59,16 @@ tmux bind-key o select-pane -t :.+
 tmux set-option -gu @od-explorer
 ```
 
-## Verificação
+## Tests
 
 ```sh
-bash -n od.tmux scripts/open-directory.sh
+bash -n od.tmux
+bash -n scripts/open-directory.sh
 python3 -B tests/test_plugin.py
 ```
 
-Os testes usam um servidor tmux isolado e um explorador simulado; não abrem
-janelas nem alteram os atalhos do servidor em uso.
+The tests use an isolated tmux server and a simulated file manager.
 
-## Licença
+## License
 
-MIT.
+[MIT](LICENSE)
